@@ -39,7 +39,7 @@ def test_longes_streak_overall_is_drink_water(predefined_habits):
 
 def make_habit(periodicity, dates):
     """Build a test habit checked off at the given dates."""
-    habit = Habit("Test", "A test habit", periodicity, datetime(2026, 1, 1))
+    habit = Habit("Test", "A test habit", periodicity, datetime(2020, 1, 1))
     for when in dates:
         habit.check_off(when)
     return habit
@@ -68,17 +68,17 @@ def test_check_offs_out_of_order_still_count():
 
 
 def test_weekly_streak_accross_new_year():
-    habit = make_habit(Periodicity.WEEKLY, [datetime(2026, 12, 28, 9, 0), datetime(2027, 1, 4, 9, 0)])
+    habit = make_habit(Periodicity.WEEKLY, [datetime(2024, 12, 28, 9, 0), datetime(2025, 1, 4, 9, 0)])
     assert longest_streak_for(habit) == 2
 
 
 def test_monthly_streak_accross_new_year():
-    habit = make_habit(Periodicity.MONTHLY, [datetime(2026, 12, 15, 9, 0), datetime(2027, 1, 15, 9, 0)])
+    habit = make_habit(Periodicity.MONTHLY, [datetime(2024, 12, 15, 9, 0), datetime(2025, 1, 15, 9, 0)])
     assert longest_streak_for(habit) == 2
 
 
 def test_streak_longer_than_a_year():
-    start = datetime(2026, 1, 1, 9, 0)
+    start = datetime(2024, 1, 1, 9, 0)
     habit = make_habit(Periodicity.DAILY, [start + timedelta(days=i) for i in range(400)])
     assert longest_streak_for(habit) == 400
 

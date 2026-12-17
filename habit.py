@@ -59,13 +59,24 @@ class Habit:
         
         Args:
             ``when``: When the habit was completed. Defaults to now.
-            Pass an earler datetime to log a missed check-off or to create example data."""
+            Pass an earler datetime to log a missed check-off or to create example data.
+            
+        Raises:
+            TypeError: If ``when`` is not a datetime.
+            ValueError: If ``when`` is in the future or before the habit was created.
+    """
 
         if when is None:
             when = datetime.now()
 
         if not isinstance(when, datetime):
             raise TypeError('``when`` must be a datetime')
+
+        if when > datetime.now():
+            raise ValueError("Check-offs for the future are impossible.")
+
+        if when < self.created_at:
+            raise ValueError("Cannot check-off a habit before it was created.")
         
         self.completions.append(when)
 

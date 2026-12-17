@@ -19,7 +19,7 @@ def test_check_off_adds_log():
 
 def test_check_off_accepts_a_past_date():
     past = datetime(2026, 10, 1, 9, 0)
-    clean = Habit('Clean', 'Tidy a little each night', Periodicity.DAILY)
+    clean = Habit('Clean', 'Tidy a little each night', Periodicity.DAILY, created_at=datetime(2020, 1, 1))
 
     clean.check_off(past)
 
