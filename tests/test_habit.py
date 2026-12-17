@@ -1,6 +1,7 @@
 """Tests for Habit class."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
+import pytest
 
 from habit import Habit, Periodicity
 
@@ -25,6 +26,19 @@ def test_check_off_accepts_a_past_date():
 
     assert clean.completions == [past]
 
+
 def test_repr_gives_correct_string():
     h = Habit("Drink water", "8 Glasses", Periodicity.DAILY)
     assert repr(h) == "Habit('Drink water', Periodicity.DAILY)"
+
+
+def test_future_dates_are_refused():
+    h = Habit("Drink water", "8 Glasses", Periodicity.DAILY)
+    with pytest.raises(ValueError):
+        h.check_off(datetime.now() + timedelta(days=1))
+
+
+def test_check_off_before_creation_refused():
+    h = Habit("Make bubbles", "Have some fun idk", Periodicity.DAILY, created_at=datetime(2026, 1, 10))
+    with pytest.raises(ValueError):
+        h.check_off(datetime(2026, 1, 5))
