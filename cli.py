@@ -12,7 +12,7 @@ from storage import load_habits, save_habits
 HABITS_FILE = 'habits.json'
 
 
-def add_habit_from_menu(manager: HabitManager) -> None:
+def _add_habit_from_menu(manager: HabitManager) -> None:
     """Ask for a new habit's details, add it and save."""
     name = click.prompt("Name").strip()
     description = click.prompt('Description').strip()
@@ -31,7 +31,7 @@ def add_habit_from_menu(manager: HabitManager) -> None:
     click.echo(f'Added "{name}" ({periodicity}).')
 
 
-def choose_habit(manager: HabitManager, question: str) -> Habit | None:
+def _choose_habit(manager: HabitManager, question: str) -> Habit | None:
     """Show the habits as a numbered list and return the one the user picks.
     
     Returns None if there are no habits.
@@ -47,10 +47,10 @@ def choose_habit(manager: HabitManager, question: str) -> Habit | None:
     return habits[choice - 1]
 
 
-def check_off_from_menu(manager: HabitManager) -> None:
+def _check_off_from_menu(manager: HabitManager) -> None:
     """Let user pick a habit and check it off, today or a recent day.
     """
-    habit = choose_habit(manager, "Which habit did you do?")
+    habit = _choose_habit(manager, "Which habit did you do?")
     if habit is None:
         return
     days_ago = click.prompt(
@@ -61,7 +61,7 @@ def check_off_from_menu(manager: HabitManager) -> None:
     click.echo(f'Checked off "{habit.name}". Nice work!')
 
 
-def show_habits_from_menu(manager: HabitManager) -> None:
+def _show_habits_from_menu(manager: HabitManager) -> None:
     """List the habits, either all of them or only one."""
     which = click.prompt(
         "Show which habits?",
@@ -78,7 +78,7 @@ def show_habits_from_menu(manager: HabitManager) -> None:
         click.echo(f' - {habit.name} ({habit.periodicity.value}): {habit.description}')
 
 
-def show_streaks_from_menu(manager:HabitManager) -> None:
+def _show_streaks_from_menu(manager:HabitManager) -> None:
     """Show each habit's longest streak and the best streak overall."""
     habits = manager.get_all()
     if not habits:
@@ -89,9 +89,9 @@ def show_streaks_from_menu(manager:HabitManager) -> None:
     click.echo(f'Best streak overall among all habits: {longest_streak_overall(habits)}.')
 
 
-def delete_habit_from_menu(manager: HabitManager) -> None:
+def _delete_habit_from_menu(manager: HabitManager) -> None:
     """Let the user pick a habit and delete it after confirming."""
-    habit = choose_habit(manager, "Which habit should be deleted?")
+    habit = _choose_habit(manager, "Which habit should be deleted?")
     if habit is None:
         return
     if click.confirm(f'Delete "{habit.name}" and all its history?'):
@@ -124,15 +124,15 @@ def main():
         choice = click.prompt("Choose", type=click.IntRange(1, 6))
 
         if choice == 1:
-            add_habit_from_menu(manager)
+            _add_habit_from_menu(manager)
         elif choice == 2:
-            check_off_from_menu(manager)
+            _check_off_from_menu(manager)
         elif choice == 3:
-            show_habits_from_menu(manager)
+            _show_habits_from_menu(manager)
         elif choice == 4:
-            show_streaks_from_menu(manager)
+            _show_streaks_from_menu(manager)
         elif choice == 5:
-            delete_habit_from_menu(manager)
+            _delete_habit_from_menu(manager)
         elif choice == 6:
             click.echo("Goodbye! Your habits are saved.")
             break
