@@ -24,3 +24,7 @@ def test_check_off_accepts_a_past_date():
     clean.check_off(past)
 
     assert clean.completions == [past]
+
+def test_repr_gives_correct_string():
+    h = Habit("Drink water", "8 Glasses", Periodicity.DAILY)
+    assert repr(h) == "Habit('Drink water', Periodicity.DAILY)"

@@ -69,5 +69,7 @@ class Habit:
         
         self.completions.append(when)
 
+    def __repr__(self) -> str:
+        return f"Habit('{self.name}', {self.periodicity})"
 #Note to self for future features:
 #Maybe add: reset completions and uncheck.
