@@ -1,5 +1,5 @@
 """Saving and loading habits from/to a JSON file"""
-
+import os
 import json
 from datetime import datetime
 
@@ -76,4 +76,23 @@ def load_habits(path:str) -> list[Habit]:
             data = json.load(f)
     except FileNotFoundError:
         data = []
+    except json.JSONDecodeError:
+        raise ValueError(f"The file {path} you're trying to load is damaged")
+    
     return [dict_to_habit(d) for d in data]
+
+
+def backup_damaged_file(path: str) -> str:
+    """Rename a damaged save file so its kept as a backup.
+    
+    Args:
+        path: the file that's name will be replaced.
+        
+    Returns:
+        ``str`` for the backup name for the damaged file. """
+
+    stamp = datetime.now().strftime("%Y-%m-%d_%H%M%S")
+    
+    backup_name = path.replace(".json", f"_damaged_{stamp}.json")
+    os.replace(path, backup_name)
+    return backup_name

@@ -7,7 +7,7 @@ from habit import Habit, Periodicity
 from habit_manager import HabitManager
 from seed_data import create_predefined_habits
 from analytics import habits_by_periodicity, longest_streak_overall, longest_streak_for
-from storage import load_habits, save_habits
+from storage import load_habits, save_habits, backup_damaged_file
 
 HABITS_FILE = 'habits.json'
 
@@ -109,7 +109,18 @@ def _delete_habit_from_menu(manager: HabitManager) -> None:
 @click.command()
 def main():
     """Start the main habit tracker menu."""
-    habits = load_habits(HABITS_FILE)
+    try:
+        habits = load_habits(HABITS_FILE)
+    except ValueError as e:
+        click.echo(e)
+        if click.confirm("Set the damaged file aside and start fresh?"):
+            backup = backup_damaged_file(HABITS_FILE)
+            click.echo(f"The old file is now kept as {backup}")
+            habits = []
+        else:
+            click.echo("Please fix or delete the habits.json file manually, and restart the app.")
+            return
+    
     if not habits and click.confirm("No habits yet. Load 5 example habits with 4 weeks of data?"):
         habits = create_predefined_habits()
         save_habits(habits, HABITS_FILE)
