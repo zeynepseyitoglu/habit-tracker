@@ -56,7 +56,11 @@ def _check_off_from_menu(manager: HabitManager) -> None:
     days_ago = click.prompt(
         "How many days ago? (0 = today)", type=click.IntRange(0, 7), default=0
     )
-    habit.check_off(datetime.now() - timedelta(days=days_ago))
+    try:
+        habit.check_off(datetime.now() - timedelta(days=days_ago))
+    except ValueError as error:
+        click.echo(error)
+        return
     save_habits(manager.get_all(), HABITS_FILE)
     click.echo(f'Checked off "{habit.name}". Nice work!')
 

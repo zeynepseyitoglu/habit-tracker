@@ -75,7 +75,7 @@ class Habit:
         if when > datetime.now():
             raise ValueError("Check-offs for the future are impossible.")
 
-        if when < self.created_at:
+        if when.date() < self.created_at.date():
             raise ValueError("Cannot check-off a habit before it was created.")
         
         self.completions.append(when)
