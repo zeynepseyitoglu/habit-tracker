@@ -181,3 +181,29 @@ def struggled_most_last_month(habits: list[Habit], today: datetime) -> list[Habi
     if most == 0:
         return []
     return [h for h in habits if missed_periods_last_month(h, today) == most]
+
+
+def current_streak_for(habit:  Habit, today: datetime) -> int:
+    """Count the habit's streak up to now.
+    
+    The current period doesn't break the streak if it is not chekced-off yet.
+    
+    Args:
+        habit: The habit to check.
+        today: The current date.
+        
+    Returns:
+        The number of consecutive completed perpiods up to now.
+    """
+    #A way to figure out on which day of the current streak a user is. Today does not count.
+    #Keeps counting backwards until it meets an empty box.
+
+    done = completed_periods(habit)
+    box = period_number(today, habit.periodicity)
+    if box not in done:
+        box = box - 1
+    streak = 0 
+    while box in done:
+        streak = streak + 1
+        box = box - 1
+    return streak
