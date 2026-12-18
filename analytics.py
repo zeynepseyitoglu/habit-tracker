@@ -2,7 +2,7 @@
 
 Every function receives habits as input and returns a result.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from habit import Habit, Periodicity
 
@@ -126,3 +126,58 @@ def longest_streak_overall(habits: list[Habit]) -> int:
     return(
         max([longest_streak_for(h) for h in habits], default=0)
     )
+
+
+def last_month_range(today: datetime) -> tuple[datetime, datetime]:
+    """Find the first and last day of the month before ``today``.
+
+    Args:
+        today: The date to count back from.
+
+    Returns:
+        A tuple with the first and the last day of the previous month.
+    """
+    first_of_this_month = today.replace(day=1)              
+    last_of_last_month = first_of_this_month - timedelta(days=1)
+    first_of_last_month = last_of_last_month.replace(day=1)
+    return first_of_last_month, last_of_last_month
+
+
+def missed_periods_last_month(habit: Habit, today: datetime) -> int:
+    """Count how many periods of last month the habit was not done.
+
+    Periods before the habit was created are not counted as missed.
+
+    Args:
+        habit: The habit to check.
+        today: The date to count back from.
+
+    Returns:
+        The number of missed periods in the previous month.
+    """
+
+    first, last = last_month_range(today)
+    start = max(first, habit.created_at)
+    p = habit.periodicity
+    should_be_done = range(period_number(start, p), period_number(last, p) + 1)
+    done = completed_periods(habit)
+    return len([box for box in should_be_done if box not in done])
+
+
+def struggled_most_last_month(habits: list[Habit], today: datetime) -> list[Habit]:
+    """Find the habits with the most missed periods last month.
+
+    If several habits share the highest number, all of them are returned.
+
+    Args:
+        habits: The habits to compare.
+        today: The date to count back from.
+
+    Returns:
+        The habits with the most missed periods, or an empty list if
+        nothing was missed (or there are no habits).
+    """
+    most = max([missed_periods_last_month(h, today) for h in habits], default=0)
+    if most == 0:
+        return []
+    return [h for h in habits if missed_periods_last_month(h, today) == most]

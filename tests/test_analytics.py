@@ -6,10 +6,14 @@ from analytics import (
     longest_streak_for,
     longest_streak_overall,
     tracked_habit_names,
+    struggled_most_last_month,
+
 )
 from datetime import datetime, timedelta
 from habit import Habit, Periodicity
 
+TODAY = datetime(2026, 12, 17)
+NOVEMBER = [datetime(2026, 11, d, 9, 0) for d in range(1, 31)]
 
 def test_tracked_habit_names_lists_all_five(predefined_habits):
     names = tracked_habit_names(predefined_habits)
@@ -85,3 +89,24 @@ def test_streak_longer_than_a_year():
 
 def test_no_habits_gives_zero_overall():
     assert longest_streak_overall([]) == 0
+
+
+def test_struggled_most_with_no_habits():
+    assert struggled_most_last_month([], TODAY) == []
+
+
+def test_struggled_most_when_nothing_missed():
+    habit = make_habit(Periodicity.DAILY, NOVEMBER)
+    assert struggled_most_last_month([habit], TODAY) == []
+
+
+def test_struggled_most_returns_the_worst_habit():
+    good = make_habit(Periodicity.DAILY, NOVEMBER)
+    bad = make_habit(Periodicity.DAILY, NOVEMBER[:20])
+    assert struggled_most_last_month([good, bad], TODAY) == [bad]
+
+
+def test_struggled_most_returns_all_tied_habits():
+    a = make_habit(Periodicity.DAILY, NOVEMBER[:25])
+    b = make_habit(Periodicity.DAILY, NOVEMBER[:25])
+    assert struggled_most_last_month([a, b], TODAY) == [a, b]
