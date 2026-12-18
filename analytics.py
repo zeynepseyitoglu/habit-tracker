@@ -32,26 +32,6 @@ def habits_by_periodicity(habits: list[Habit], periodicity: Periodicity) -> list
     return [h for h in habits if h.periodicity == periodicity]
 
 
-def period_label(when: datetime, periodicity: Periodicity):
-    """Return the label of the period (the "box") a check-off falls in.
-
-    Two check-offs share a box exactly when their labels are equal.
-
-    Args:
-        when: When the habit was checked off.
-        periodicity: How often the habit repeats.
-
-    Returns:
-        The date for daily habits, (year, ISO week) for weekly habits,
-        and (year, month) for monthly habits.
-    """
-    if periodicity == Periodicity.DAILY:
-        return when.date()
-    if periodicity == Periodicity.WEEKLY:
-        year, week, weekday = when.isocalendar()
-        return (year, week)
-    return (when.year, when.month)
-
 def period_number(when: datetime, periodicity: Periodicity) -> int:
     """Return a number identifying the period (the "box") a check-off falls in.
 
