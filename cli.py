@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from habit import Habit, Periodicity
 from habit_manager import HabitManager
 from seed_data import create_predefined_habits
-from analytics import habits_by_periodicity, longest_streak_overall, longest_streak_for
+from analytics import habits_by_periodicity, current_streak_for, struggled_most_last_month, missed_periods_last_month, longest_streak_overall, longest_streak_for
 from storage import load_habits, save_habits, backup_damaged_file
 
 HABITS_FILE = 'habits.json'
@@ -82,16 +82,29 @@ def _show_habits_from_menu(manager: HabitManager) -> None:
         click.echo(f' - {habit.name} ({habit.periodicity.value}): {habit.description}')
 
 
-def _show_streaks_from_menu(manager:HabitManager) -> None:
-    """Show each habit's longest streak and the best streak overall."""
+def _show_streaks_from_menu(manager: HabitManager) -> None:
+    """Show each habit's current and longest streak, and last month's weakest habits."""
     habits = manager.get_all()
     if not habits:
         click.echo("You have no habits yet.")
         return
+    today = datetime.now()
     for habit in habits:
-        click.echo(f' - {habit.name}: longest streak {longest_streak_for(habit)} ({habit.periodicity.value}).')
-    click.echo(f'Best streak overall among all habits: {longest_streak_overall(habits)}.')
+        click.echo(
+            f" - {habit.name} ({habit.periodicity.value}): "
+            f"current streak {current_streak_for(habit, today)}, "
+            f"longest {longest_streak_for(habit)}"
+        )
+    click.echo(f"Best streak overall among all habits: {longest_streak_overall(habits)}.")
 
+    click.echo("")
+    struggled = struggled_most_last_month(habits, today)
+    if not struggled:
+        click.echo("Last month you didn't miss anything. Good job!")
+    else:
+        missed = missed_periods_last_month(struggled[0], today)
+        names = ", ".join(h.name for h in struggled)
+        click.echo(f"Struggled most last month: {names} ({missed} missed)")
 
 def _delete_habit_from_menu(manager: HabitManager) -> None:
     """Let the user pick a habit and delete it after confirming."""
