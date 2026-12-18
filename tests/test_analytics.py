@@ -7,7 +7,7 @@ from analytics import (
     longest_streak_overall,
     tracked_habit_names,
     struggled_most_last_month,
-
+    current_streak_for
 )
 from datetime import datetime, timedelta
 from habit import Habit, Periodicity
@@ -110,3 +110,21 @@ def test_struggled_most_returns_all_tied_habits():
     a = make_habit(Periodicity.DAILY, NOVEMBER[:25])
     b = make_habit(Periodicity.DAILY, NOVEMBER[:25])
     assert struggled_most_last_month([a, b], TODAY) == [a, b]
+
+
+def test_current_streak_includes_today():
+    days = [datetime(2026, 12, d, 9, 0) for d in (15, 16, 17)]
+    habit = make_habit(Periodicity.DAILY, days)
+    assert current_streak_for(habit, TODAY) == 3
+
+
+def test_current_streak_today_not_done_yet_no_break():
+    days = [datetime(2026, 12, d, 9, 0) for d in (14, 15, 16)]
+    habit = make_habit(Periodicity.DAILY, days)
+    assert current_streak_for(habit, TODAY) == 3
+
+
+def test_current_streak_is_zero_after_a_break():
+    days = [datetime(2026, 12, d, 9, 0) for d in (10, 11, 12)] 
+    habit = make_habit(Periodicity.DAILY, days)
+    assert current_streak_for(habit, TODAY) == 0 
