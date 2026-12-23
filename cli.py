@@ -119,6 +119,22 @@ def _delete_habit_from_menu(manager: HabitManager) -> None:
         click.echo("Nothing deleted.")
 
 
+def _undo_last_check_off_from_menu(manager: HabitManager) -> None:
+    """Let the user pick a habit and remove its most recent check-off."""
+    habit = _choose_habit(manager, "Which habit's last check-off should be undone?")
+    if habit is None:
+        return
+    if not habit.completions:
+        click.echo(f'"{habit.name}" has no check-offs to undo.')
+        return
+    last = habit.completions[-1]
+    if not click.confirm(f"Remove the check-off from {last:%Y-%m-%d %H:%M}?"):
+        return
+    habit.undo_last_check_off()
+    save_habits(manager.get_all(), HABITS_FILE)
+    click.echo(f'Removed the last check-off of "{habit.name}".')
+
+
 @click.command()
 def main():
     """Start the main habit tracker menu."""
@@ -148,8 +164,9 @@ def main():
         click.echo("  3) See my habits")
         click.echo("  4) See my streaks")
         click.echo("  5) Delete a habit")
-        click.echo("  6) Quit")
-        choice = click.prompt("Choose", type=click.IntRange(1, 6))
+        click.echo("  6) Undo Last check-off action")
+        click.echo("  7) Quit")
+        choice = click.prompt("Choose", type=click.IntRange(1, 7))
 
         if choice == 1:
             _add_habit_from_menu(manager)
@@ -162,6 +179,8 @@ def main():
         elif choice == 5:
             _delete_habit_from_menu(manager)
         elif choice == 6:
+            _undo_last_check_off_from_menu(manager)
+        elif choice == 7:
             click.echo("Goodbye! Your habits are saved.")
             break
 
