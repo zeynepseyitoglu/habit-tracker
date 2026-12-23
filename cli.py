@@ -1,5 +1,6 @@
 """Interactive menu for the habit tracker."""
 
+import colorama
 import click
 
 from datetime import datetime, timedelta
@@ -25,7 +26,7 @@ def _add_habit_from_menu(manager: HabitManager) -> None:
     try:
         manager.add_habit(habit)
     except ValueError as error:
-        click.echo(error)
+        click.secho(str(error), fg="red")
         return
     save_habits(manager.get_all(), HABITS_FILE)
     click.echo(f'Added "{name}" ({periodicity}).')
@@ -59,10 +60,10 @@ def _check_off_from_menu(manager: HabitManager) -> None:
     try:
         habit.check_off(datetime.now() - timedelta(days=days_ago))
     except ValueError as error:
-        click.echo(error)
+        click.secho(str(error), fg="red")
         return
     save_habits(manager.get_all(), HABITS_FILE)
-    click.echo(f'Checked off "{habit.name}". Nice work!')
+    click.secho(f'Checked off "{habit.name}". Nice work!', fg="green")
 
 
 def _show_habits_from_menu(manager: HabitManager) -> None:
@@ -104,7 +105,7 @@ def _show_streaks_from_menu(manager: HabitManager) -> None:
     else:
         missed = missed_periods_last_month(struggled[0], today)
         names = ", ".join(h.name for h in struggled)
-        click.echo(f"Struggled most last month: {names} ({missed} missed)")
+        click.secho(f"Struggled most last month: {names} ({missed} missed)", fg="yellow")
 
 def _delete_habit_from_menu(manager: HabitManager) -> None:
     """Let the user pick a habit and delete it after confirming."""
@@ -138,16 +139,17 @@ def _undo_last_check_off_from_menu(manager: HabitManager) -> None:
 @click.command()
 def main():
     """Start the main habit tracker menu."""
+    colorama.just_fix_windows_console()
     try:
         habits = load_habits(HABITS_FILE)
     except ValueError as e:
-        click.echo(e)
+        click.secho(str(e), fg="red")
         if click.confirm("Set the damaged file aside and start fresh?"):
             backup = backup_damaged_file(HABITS_FILE)
             click.echo(f"The old file is now kept as {backup}")
             habits = []
         else:
-            click.echo("Please fix or delete the habits.json file manually, and restart the app.")
+            click.secho("Please fix or delete the habits.json file manually, and restart the app.", fg="yellow")
             return
     
     if not habits and click.confirm("No habits yet. Load 5 example habits with 4 weeks of data?"):
@@ -155,10 +157,10 @@ def main():
         save_habits(habits, HABITS_FILE)
 
     manager = HabitManager(habits)
-    click.echo("welcome to Habit Tracker!")
+    click.secho("\nWelcome to Habit Tracker!", fg='magenta', bold=True)
 
     while True:
-        click.echo("\nWhat would you like to do?")
+        click.secho("\nWhat would you like to do?\n", fg="cyan", bold=True)
         click.echo("  1) Add a habit")
         click.echo("  2) Check off a habit")
         click.echo("  3) See my habits")
@@ -166,22 +168,29 @@ def main():
         click.echo("  5) Delete a habit")
         click.echo("  6) Undo Last check-off action")
         click.echo("  7) Quit")
-        choice = click.prompt("Choose", type=click.IntRange(1, 7))
+        choice = click.prompt("\nChoose", type=click.IntRange(1, 7))
 
         if choice == 1:
             _add_habit_from_menu(manager)
+            click.echo('\n')
         elif choice == 2:
             _check_off_from_menu(manager)
+            click.echo('\n')
         elif choice == 3:
             _show_habits_from_menu(manager)
+            click.echo('\n')
         elif choice == 4:
             _show_streaks_from_menu(manager)
+            click.echo('\n')
         elif choice == 5:
             _delete_habit_from_menu(manager)
+            click.echo('\n')
         elif choice == 6:
             _undo_last_check_off_from_menu(manager)
+            click.echo('\n')
         elif choice == 7:
             click.echo("Goodbye! Your habits are saved.")
+            click.echo('\n')
             break
 
 
