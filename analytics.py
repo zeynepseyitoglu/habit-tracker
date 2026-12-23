@@ -187,3 +187,29 @@ def current_streak_for(habit:  Habit, today: datetime) -> int:
         streak = streak + 1
         box = box - 1
     return streak
+
+
+def completion_rate(habit: Habit, today: datetime) -> float:
+    """Share of periods sincethe habit was created that are completed.
+    
+    The current period only counts when it is done.
+    
+    Args: 
+        habit: The habit to check.
+        today: The current date.
+        
+    Returns:
+        A number from 0.0 to 1.0.
+    """
+    p = habit.periodicity
+    first = period_number(habit.created_at, p)
+    last = period_number(today, p)
+    done = completed_periods(habit)
+    if last not in done:
+        last = last - 1
+    possible = last - first + 1
+    if possible <= 0:
+        return 0.0
+    done_count = len([box for box in range(first, last + 1) if box in done])
+    return done_count/possible
+    
