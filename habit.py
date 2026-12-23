@@ -80,7 +80,22 @@ class Habit:
         
         self.completions.append(when)
 
+
+    def undo_last_check_off(self) -> bool:
+        """Remove the most recent check-off action.
+        
+        Returns:
+            True if a check-off was removed, False if there was none.
+        """
+        if not self.completions:
+            return False
+        self.completions.pop()
+        return True
+
+
     def __repr__(self) -> str:
         return f"Habit('{self.name}', {self.periodicity})"
 #Note to self for future features:
 #Maybe add: reset completions and uncheck.
+
+

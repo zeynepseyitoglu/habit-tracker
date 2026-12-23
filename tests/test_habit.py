@@ -42,3 +42,16 @@ def test_check_off_before_creation_refused():
     h = Habit("Make bubbles", "Have some fun idk", Periodicity.DAILY, created_at=datetime(2026, 1, 10))
     with pytest.raises(ValueError):
         h.check_off(datetime(2026, 1, 5))
+
+
+def test_undo_removes_the_last_check_off():
+    h = Habit("Read", "10 pages", Periodicity.DAILY, created_at=datetime(2026, 1, 1))
+    h.check_off(datetime(2026, 1, 5))
+    h.check_off(datetime(2026, 1, 6))
+    assert h.undo_last_check_off() is True
+    assert h.completions == [datetime(2026, 1, 5)]
+
+
+def test_undo_with_no_check_offs_returns_false():
+    h = Habit("Read", "10 pages", Periodicity.DAILY)
+    assert h.undo_last_check_off() is False
