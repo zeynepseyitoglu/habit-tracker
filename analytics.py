@@ -212,4 +212,5 @@ def completion_rate(habit: Habit, today: datetime) -> float:
         return 0.0
     done_count = len([box for box in range(first, last + 1) if box in done])
     return done_count/possible
-    
+
+
